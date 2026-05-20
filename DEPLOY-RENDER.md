@@ -1,12 +1,11 @@
-# Render 完整部署步骤（考勤系统）
+# Render 完整部署指南
 
-## 一、仓库目录结构（推送前核对）
-
-GitHub 仓库 `kzj1108/attendance-system` 根目录应如下：
+## 必须推送到 GitHub 的文件（缺一不可）
 
 ```
 attendance-system/
-├── package.json          ← 必须在根目录
+├── index.html          ← 在仓库根目录（不在 src 里）
+├── package.json
 ├── package-lock.json
 ├── vite.config.js
 ├── render.yaml
@@ -14,8 +13,7 @@ attendance-system/
 │   ├── favicon.svg
 │   └── _redirects
 └── src/
-    ├── index.html        ← 入口 HTML（引用 ./main.js）
-    ├── main.js
+    ├── main.js         ← 注意：src 里不要有 index.html
     ├── App.vue
     ├── router/
     ├── views/
@@ -24,11 +22,9 @@ attendance-system/
     └── styles/
 ```
 
-**注意**：根目录不要再放 `index.html`（已移到 `src/index.html`）。
-
 ---
 
-## 二、本地验证构建
+## 第一步：本地构建测试
 
 ```powershell
 cd C:\Users\86159\.cursor\projects\empty-window\attendance-system
@@ -36,75 +32,51 @@ npm install
 npm run build
 ```
 
-成功后会生成 `dist\index.html`。再本地预览：
-
-```powershell
-npm run preview
-```
-
-浏览器能打开首页即可继续。
+成功标志：出现 `dist` 文件夹，内有 `dist\index.html`。
 
 ---
 
-## 三、推送到 GitHub
+## 第二步：提交并推送（全部文件）
 
 ```powershell
-git add .
+git add index.html package.json vite.config.js src public render.yaml
+git add -A
 git status
-git commit -m "fix: 调整 Vite 入口为 src/index.html，修复 Render 构建"
+git commit -m "fix: 使用标准 Vite 结构，index.html 放在根目录"
 git push origin main
 ```
 
+推送后在 GitHub 网页确认：
+- 根目录能看到 **index.html**、**package.json**、**vite.config.js**
+- **src 文件夹里没有 index.html**
+
 ---
 
-## 四、Render 控制台配置
-
-登录 https://dashboard.render.com → 打开服务 **attendance-system**
-
-### Settings 中填写
+## 第三步：Render 配置
 
 | 配置项 | 值 |
 |--------|-----|
-| **Branch** | `main` |
-| **Root Directory** | **留空**（不要填 `src`） |
-| **Build Command** | `npm install && npm run build` |
-| **Publish Directory** | `dist` |
+| 服务类型 | **Static Site** |
+| Branch | `main` |
+| Root Directory | **留空** |
+| Build Command | `npm install && npm run build` |
+| Publish Directory | `dist` |
 
-### Redirects / Rewrites（必加）
-
-| Source | Destination | Action |
-|--------|-------------|--------|
-| `/*` | `/index.html` | **Rewrite** |
-
-### Environment（可选）
-
-| Key | Value |
-|-----|-------|
-| `NODE_VERSION` | `20.11.0` |
-
-保存后：**Manual Deploy** → **Deploy latest commit**。
+**Redirects / Rewrites**：
+- Source: `/*` → Destination: `/index.html` → **Rewrite**
 
 ---
 
-## 五、判断部署成功
+## 第四步：重新部署
 
-1. **Logs** 出现 `Build successful`
-2. 状态为 **Live**（绿色）
-3. 访问 `https://attendance-system-ooir.onrender.com` 能看到考勤系统首页
+**Manual Deploy** → **Deploy latest commit** → 等待 **Build successful** → **Live**
 
 ---
 
-## 六、常见错误对照
+## 错误对照
 
-| 错误 | 原因 | 解决 |
-|------|------|------|
-| `Failed to resolve ./src/main.js from .../src/index.html` | `index.html` 在 `src` 里却写了 `./src/main.js` | 已改为 `./main.js`，并更新 `vite.config.js` |
-| Root Directory 填了 `src` | 找不到 `package.json` 或路径错乱 | **留空** |
-| 构建成功但 404 | 未配置 Rewrite 或 Publish 不是 `dist` | Publish=`dist`，加 `/*` → `/index.html` |
-| 页面空白 | 构建失败或缓存 | 重新 Manual Deploy |
-
----
-
-## 七、服务类型
-
-本项目使用 **Static Site（静态站点）**，不要用 Web Service + Node（除非你有后端 API）。
+| 日志错误 | 原因 | 解决 |
+|----------|------|------|
+| `Could not resolve entry module "src/index.html"` | 根目录缺少 `index.html`，或 `vite.config` 未推送 | 按本文结构推送根目录 `index.html` |
+| `Failed to resolve ./src/main.js from .../src/index.html` | `index.html` 误放在 `src` 里 | 移到根目录，删除 `src/index.html` |
+| 构建成功但 404 | 未配置 Rewrite | 添加 `/*` → `/index.html` |

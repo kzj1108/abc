@@ -2,24 +2,17 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
-import path from 'node:path'
-
-const projectRoot = fileURLToPath(new URL('.', import.meta.url))
 
 export default defineConfig({
-  // 入口 index.html 位于 src/，与 Render/GitHub 上的结构一致
-  root: path.resolve(projectRoot, 'src'),
-  publicDir: path.resolve(projectRoot, 'public'),
-  base: '/',
   plugins: [vue()],
+  base: '/',
   build: {
-    outDir: path.resolve(projectRoot, 'dist'),
-    emptyOutDir: true,
+    outDir: 'dist',
     assetsDir: 'assets',
   },
   resolve: {
     alias: {
-      '@': path.resolve(projectRoot, 'src'),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   server: {
